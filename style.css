@@ -1,0 +1,533 @@
+:root{
+  --bg:#0b0f14;
+  --card:#111827;
+  --text:#e5e7eb;
+  --muted:#94a3b8;
+  --line:#1f2937;
+  --blue:#60a5fa;
+  --green:#34d399;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family: system-ui, -apple-system, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+.top{
+  position:sticky; top:0;
+  background:rgba(11,15,20,.92);
+  backdrop-filter: blur(10px);
+  border-bottom:1px solid var(--line);
+  padding:14px 14px 10px;
+}
+.row{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+h1{font-size:18px; margin:0}
+.label{font-size:12px; color:var(--muted)}
+select,input[type="month"]{
+  background:#0f172a;
+  color:var(--text);
+  border:1px solid var(--line);
+  padding:8px 10px;
+  border-radius:10px;
+}
+.sub{ color:var(--muted); font-size:18px; }
+.wrap{padding:14px; max-width:920px; margin:0 auto}
+.calendar{
+  display:grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap:8px;
+}
+.dayCell{
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:10px;
+  background:rgba(17,24,39,.55);
+  min-height:92px;
+  cursor:pointer;
+}
+.dayCell:hover{outline:1px solid rgba(148,163,184,.35)}
+.dayNum{font-size:14px; color:var(--text); font-weight:700}
+.meta{margin-top:6px; font-size:12px; color:var(--muted); line-height:1.35}
+.marks{margin-top:6px; display:flex; gap:6px; flex-wrap:wrap}
+.badge{
+  font-size:12px;
+  padding:2px 8px;
+  border-radius:999px;
+  border:1px solid var(--line);
+}
+.badge.blue{border-color:rgba(96,165,250,.6); color:var(--blue)}
+.badge.green{border-color:rgba(52,211,153,.55); color:var(--green)}
+.ghost{
+  background:transparent;
+  color:var(--text);
+  border:1px solid var(--line);
+  padding:6px 10px;
+  border-radius:10px;
+  cursor:pointer;
+}
+.detail.hidden{display:none}
+.detailHead{display:flex; align-items:center; gap:10px}
+h2{font-size:16px; margin:0}
+.card{
+  margin-top:12px;
+  border:1px solid var(--line);
+  border-radius:16px;
+  background:rgba(17,24,39,.55);
+  padding:12px;
+}
+.kv{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.k{font-size:12px; color:var(--muted)}
+.v{font-size:14px; font-weight:650; margin-top:2px}
+hr{border:none; border-top:1px solid var(--line); margin:12px 0}
+.oneLine{margin:10px 0 0; color:var(--text); font-size:14px; line-height:1.6}
+.helpRow{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap}
+.pill{
+  background:#0f172a;
+  border:1px solid var(--line);
+  color:var(--text);
+  border-radius:999px;
+  padding:6px 10px;
+  cursor:pointer;
+}
+textarea{
+  width:100%;
+  resize:vertical;
+  background:#0f172a;
+  color:var(--text);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:10px;
+  font-size:14px;
+}
+.small{color:var(--muted); font-size:12px; margin-top:6px}
+dialog{
+  border:none;
+  border-radius:16px;
+  padding:0;
+  width:min(560px, 92vw);
+  background:#0b1220;
+  color:var(--text);
+}
+.dialogBody{padding:14px}
+.dialogActions{display:flex; justify-content:flex-end; margin-top:10px}
+
+/* 日付セル */
+.calendar-day{
+  position: relative;
+}
+
+/* 日付数字 */
+.day-num{
+  position:absolute;
+  top:4px;
+  left:6px;
+  font-size:13px;
+  font-weight:600;
+  z-index:2;
+}
+
+/* ミニ日盤 */
+.mini-board{
+  position:absolute;
+  top:20px;
+  left:4px;
+  right:4px;
+  bottom:4px;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:1px;
+}
+
+.mini-board span{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:10px;
+  border:1px solid rgba(0,0,0,0.15);
+  border-radius:4px;
+  background:#fff;
+}
+
+.mini-board span.c{
+  font-weight:700;
+}
+
+
+
+/* ===== v2：ホーム（カレンダー）を4点表示に最適化 ===== */
+#subtitle{ display:none; }        /* 説明は非表示 */
+.helpRow{ display:none; }        /* ？ボタン列は非表示 */
+
+/* 上段：日付・状態・記号 */
+.dayCell .topRow{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.dayCell .stateBadge{
+  font-size:12px;
+  padding:4px 10px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,0.18);
+  opacity:0.95;
+}
+.dayCell .scoreNum{
+  font-weight: 900;
+  font-size: 18px;
+  opacity: 0.95;
+  min-width: 2.2em;
+  text-align: right;
+}
+
+/* 状態色（背景の雰囲気だけ変える） */
+.dayCell.state-行動{ box-shadow: 0 0 0 1px rgba(120,200,255,0.25) inset; }
+.dayCell.state-整え{ box-shadow: 0 0 0 1px rgba(200,200,200,0.15) inset; }
+.dayCell.state-注意{ box-shadow: 0 0 0 1px rgba(255,210,90,0.28) inset; }
+
+.dayCell.state-行動 .stateBadge{ background: rgba(120,200,255,0.18); }
+.dayCell.state-整え .stateBadge{ background: rgba(255,255,255,0.06); }
+.dayCell.state-注意 .stateBadge{ background: rgba(255,210,90,0.18); }
+
+/* 盤を少し大きくして見やすく */
+.dayCell .oct-board{ margin-top:8px; margin-bottom:8px; }
+.dayCell .oct-svg{ width:90px; height:90px; margin:8px auto; }
+
+/* 凶マーク行（ア／破のみ） */
+.dayCell .badRow{
+  display:flex;
+  justify-content:center;
+  gap:8px;
+  min-height:28px;
+}
+
+/* バッジ（既存があれば上書きされる） */
+.badge{
+  font-size:12px;
+  padding:6px 14px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,0.15);
+}
+
+
+/* スマホ最適化：盤を少し拡大 */
+@media (max-width: 480px){
+  .dayCell .oct-svg{ width:72px; height:72px; }
+}
+
+/* ===== 八角形：台形の塗りルール ===== */
+
+/* 1) まず全部透明（黒くならないように） */
+.oct-svg .trap{
+  fill: transparent;
+}
+
+/* 2) 月盤の凶（薄緑） */
+.oct-svg .trap.monthbad{
+  fill: rgba(180, 235, 180, 0.35);
+}
+
+/* 3) 日盤の凶（水色） ※必ず最後に置く（優先させる） */
+.oct-svg .trap.goh,
+.oct-svg .trap.anken{
+  fill: rgba(135, 206, 250, 0.35);
+}
+/* ホーム（月カレンダー）の日盤サイズ：大きめ */
+.dayCell .oct-board{
+  width: 130px;
+  height: 130px;
+  margin: 4px auto 0; /* 下の余白を減らす */
+}
+
+.dayCell .oct-board .oct-svg{
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 上段を必ず横並びにする */
+.dayCell .topRow{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+/* 日付＋ア/破＋注意 を左側で横並びに */
+.dayCell .topLeft{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+/* 注意/整え/行動は横書き固定＆改行しない */
+.dayCell .stateBadge{
+  writing-mode: horizontal-tb !important;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 10px;
+  line-height: 1;
+}
+
+.dayCell .badRow{
+  display: none !important;
+}
+
+.dayCell .oct-board{
+  margin-top: 4px;
+  margin-bottom: 0px;
+}
+
+.dayCell .kyoMini{
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.dayCell.empty{
+  visibility: hidden;   /* 枠を残して中身だけ見えなくする */
+  pointer-events: none;
+}
+
+/* 曜日ヘッダー */
+.dowCell{
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  color: rgba(255,255,255,0.75);
+  letter-spacing: 0.08em;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+/* 土日だけ色を少し変える（任意） */
+.dowCell:nth-child(6){ color: rgba(120,200,255,0.9); } /* 土 */
+.dowCell:nth-child(7){ color: rgba(255,170,170,0.9); } /* 日 */
+
+/* 画面全体を左寄せ */
+.page,
+.container,
+.main,
+#app{
+  margin-left: 0 !important;
+  margin-right: auto !important;
+  max-width: 1100px;        /* お好みで。大きすぎるなら 980px など */
+  padding-left: 18px;       /* 左の余白だけ確保 */
+  padding-right: 18px;
+}
+
+/* カレンダーグリッド自体も左寄せ */
+#calendar{
+  display:grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap:12px;
+  justify-content: start;   /* ← これ重要 */
+}
+
+/* ===== PC表示だけ：横に広がりすぎるのを止めて左寄せ ===== */
+@media (min-width: 900px){
+
+  /* 画面全体（アプリ）を左寄せ＆最大幅を固定 */
+  #app{
+    max-width: 1120px;      /* ← 980〜1200で好みに調整OK */
+    margin: 0 auto 0 0;     /* ← 左寄せ */
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  /* カレンダーも同じ幅内で左寄せ */
+  #calendar{
+    width: 100%;
+    max-width: 1120px;
+    margin-left: 0;
+    margin-right: auto;
+    justify-content: start; /* ← 中身が中央に寄るのを防ぐ */
+  }
+
+  /* 曜日ヘッダー行も左寄せ */
+  .dow{
+    justify-self: start;
+  }
+}
+
+@media (min-width: 900px){
+  body{
+    max-width: 1120px;
+    margin: 0 auto 0 0;
+  }
+}
+
+@media (min-width: 900px){
+  #calendar{
+    gap: 14px; /* 今が大きいなら 10〜14くらいが綺麗 */
+  }
+}
+
+/* ===== PC表示：ヘッダー行を左寄せ＆幅固定 ===== */
+@media (min-width: 900px){
+  .top .row{
+    max-width: 1120px;     /* ← カレンダーと同じ幅 */
+    margin: 0 auto 0 0;    /* ← 左寄せ */
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+}
+@media (min-width: 900px){
+
+  #calendar{
+    max-width: 1120px;
+    margin: 0 auto 0 0;   /* 左寄せ */
+    padding-left: 18px;
+    padding-right: 18px;
+
+    justify-content: start; /* 中央寄り防止 */
+  }
+
+}
+/* ===== PCだけ：左寄せ＆横に広がりすぎ防止 ===== */
+@media (min-width: 900px){
+  .wrap{
+    max-width: 980px;      /* ← 920だと窮屈なら1120、広いなら980でもOK */
+    margin: 0 auto 0 0;     /* ← 左寄せ（これが効く） */
+  }
+
+  /* カレンダー自体も左寄せにする（念のため） */
+  .calendar, #calendar{
+    justify-content: start;
+    margin-left: 0;
+  }
+}
+@media (min-width: 900px){
+  .dowCell{
+    justify-self: stretch;
+    text-align: center;
+  }
+}
+/* ===== 年盤・月盤（ホーム上部） ===== */
+.topBoards{
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin: 12px 0 14px;
+}
+
+@media (min-width: 900px){
+  .topBoards{
+    grid-template-columns: 1fr 1fr; /* PCは横2枚 */
+    align-items: start;
+  }
+}
+
+.boardCard{
+  background: rgba(10,20,35,.55);
+  border: 1px solid rgba(148,163,184,.22);
+  border-radius: 14px;
+  padding: 12px;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.25) inset;
+}
+
+.boardCardHead{
+  display:flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.boardTitle{
+  font-weight: 700;
+  color: #e5e7eb;
+  letter-spacing: .02em;
+}
+
+.boardMeta{
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.boardBody{
+  display:flex;
+  gap: 12px;
+  align-items: center;
+}
+
+/* 盤の大きさ（必要なら調整） */
+.topBoards .oct-svg{
+  width: 120px;
+  height: 120px;
+  flex: 0 0 auto;
+}
+
+.boardText{
+  flex: 1;
+  min-width: 0;
+  color: #cbd5e1;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+
+/* top controls larger */
+.topbar select, .topbar input{ font-size:18px; }
+
+
+/* 固定URL用：本命星ラベルを大きく */
+.honmei-fixed{font-size:28px; font-weight:800; letter-spacing:0.02em; color:var(--text);}
+
+
+/* fixed star mode label */
+.honmei-fixedlabel{ font-size:22px; font-weight:700; letter-spacing:0.02em; }
+
+
+
+/* ===============================
+   今日（枠ハイライトのみ）
+=============================== */
+.dayCell.today{
+  outline: none;
+  border: 2px solid #e0b200;
+  box-shadow: 0 0 10px rgba(224,178,0,.65);
+  background: rgba(255,224,138,.10);
+}
+.dayCell.today::after{ content:none !important; display:none !important; }
+
+
+/* ===============================
+   日付数字を点数と同等サイズに
+=============================== */
+.dayNum{
+  font-size: 20px; /* 点数と同等感 */
+  font-weight: 800;
+  line-height: 1.1;
+}
+@media (max-width: 600px){
+  .dayNum{ font-size: 18px; }
+}
+
+/* ===============================
+   月盤カード：行間の統一（天道〜吉神の間が空きすぎる問題を解消）
+   - カード内の <p> のデフォルトmarginが効いているのが原因なので
+     月盤カード(#monthCard)の中だけ上書きします。
+=============================== */
+#monthCard p,
+#monthCard .line,
+#monthCard .row,
+#monthCard .meta-line,
+#monthCard .month-line {
+  margin: 0 0 6px 0;
+  line-height: 1.55;
+}
+
+#monthCard p:last-child,
+#monthCard .line:last-child,
+#monthCard .row:last-child,
+#monthCard .meta-line:last-child,
+#monthCard .month-line:last-child {
+  margin-bottom: 0;
+}
